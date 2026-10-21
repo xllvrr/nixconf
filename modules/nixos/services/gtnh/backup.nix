@@ -40,26 +40,44 @@ let
         exec 9>/run/lock/gtnh-world.lock
         ${pkgs.util-linux}/bin/flock -x 9
 
-        if ${pkgs.systemd}/bin/systemctl is-active --quiet gtnh.service; then
-          running=1
+        # Check GTNH state after acquiring the lock.
+        state="$(${pkgs.systemd}/bin/systemctl show \
+          --value --property=ActiveState gtnh.service)"
 
-          export MCRCON_PASS="$(
-            ${pkgs.coreutils}/bin/cat \
-              "$CREDENTIALS_DIRECTORY/rcon-password"
-          )"
+        case "$state" in
+          active)
+            echo "GTNH active: preparing live backup."
 
-          echo "GTNH running: preparing live backup."
+            export MCRCON_PASS="$(
+              ${pkgs.coreutils}/bin/cat \
+                "$CREDENTIALS_DIRECTORY/rcon-password"
+            )"
 
-          # Confirm RCON is available before touching save state.
-          rcon "list"
+            # Verify RCON before modifying save state.
+            rcon "list"
 
-          # Flush current world state before pausing ordinary saves.
-          rcon "save-all"
-          rcon "save-off"
-          paused=1
-        else
-          echo "GTNH stopped: performing offline backup."
-        fi
+            rcon "save-all"
+            rcon "save-off"
+            paused=1
+            ;;
+
+          inactive)
+            echo "GTNH stopped: preparing offline backup."
+
+            # Ensure no server process remains before copying.
+            if ${pkgs.systemd}/bin/systemctl show \
+              --value --property=MainPID gtnh.service |
+              ${pkgs.gnugrep}/bin/grep -qv '^0$'; then
+              echo "ERROR: GTNH process may still exist." >&2
+              exit 1
+            fi
+            ;;
+
+          *)
+            echo "GTNH state is $state; skipping backup."
+            exit 0
+            ;;
+        esac
 
         # Only a completed backup creates a retained snapshot.
         ${restic} backup "${serverDir}" \
@@ -92,38 +110,74 @@ in
         pkgs.restic
     ];
 
-    systemd.services.gtnh-backup = {
-        description = "Backup GTNH 2.9.0 RC2";
+    systemd.services = {
+        gtnh-backup = {
+            description = "Backup GTNH 2.9.0 RC2";
 
-        unitConfig.RequiresMountsFor = [
-            serverDir
-            repoDir
-        ];
-
-        serviceConfig = {
-            Type = "oneshot";
-            User = "root";
-
-            LoadCredential = [
-                "rcon-password:/etc/credstore/gtnh-rcon"
-                "restic-password:/etc/credstore/gtnh-restic"
+            unitConfig.RequiresMountsFor = [
+                serverDir
+                repoDir
             ];
 
-            ExecStart = backupScript;
+            serviceConfig = {
+                Type = "oneshot";
+                User = "root";
 
-            TimeoutStartSec = 900;
+                LoadCredential = [
+                    "rcon-password:/etc/credstore/gtnh-rcon"
+                    "restic-password:/etc/credstore/gtnh-restic"
+                ];
+
+                ExecStart = backupScript;
+
+                TimeoutStartSec = 900;
+            };
+        };
+
+        gtnh-backup-check = {
+            description = "Verify GTNH Restic repository";
+
+            serviceConfig = {
+                Type = "oneshot";
+                User = "root";
+
+                LoadCredential = [
+                    "restic-password:/etc/credstore/gtnh-restic"
+                ];
+
+                ExecStart = pkgs.writeShellScript "gtnh-backup-check" ''
+                    export RESTIC_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/restic-password"
+                    export RESTIC_REPOSITORY="${repoDir}"
+
+                    exec ${pkgs.restic}/bin/restic check
+                '';
+            };
         };
     };
 
-    systemd.timers.gtnh-backup = {
-        description = "Scheduled GTNH backups";
+    systemd.timers = {
+        gtnh-backup = {
+            description = "Scheduled GTNH backups";
 
-        wantedBy = [ "timers.target" ];
+            wantedBy = [ "timers.target" ];
 
-        timerConfig = {
-            OnCalendar = "*-*-* 03:00:00";
-            Persistent = true;
-            Unit = "gtnh-backup.service";
+            timerConfig = {
+                OnCalendar = "*-*-* 03:00:00";
+                Persistent = true;
+                Unit = "gtnh-backup.service";
+            };
+        };
+
+        gtnh-backup-check = {
+            description = "Weekly backup integrity check";
+
+            wantedBy = [ "timers.target" ];
+
+            timerConfig = {
+                OnCalendar = "Sun *-*-* 05:00:00";
+                Persistent = true;
+            };
         };
     };
+
 }
