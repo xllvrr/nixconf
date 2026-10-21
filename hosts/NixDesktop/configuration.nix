@@ -23,6 +23,7 @@ in
         ../../modules/nixos/apps/chromium.nix # Chromium/Chrome policies
         ../../modules/nixos/theme/stylix.nix # Stylix theme
         ../../modules/nixos/suites/gaming.nix # Gaming suite
+        ../../modules/nixos/services/gtnh/default.nix # GTNH server
         ../../modules/nixos/services/greetd.nix # Import greeter
         ../../modules/nixos/services/nicotine.nix # Nicotine+ + firewall
         ../../modules/nixos/services/syncthing.nix # Syncthing daemon
