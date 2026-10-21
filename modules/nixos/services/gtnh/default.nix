@@ -97,21 +97,58 @@ let
     stopScript = pkgs.writeShellScript "gtnh-stop" ''
         set -eu
 
-        # Read the original root-owned credential.
+        # Run as root using ExecStop = "+..."
         export MCRCON_PASS="$(
           ${pkgs.coreutils}/bin/cat /etc/credstore/gtnh-rcon
         )"
 
-        # Ask Minecraft to save its world.
-        ${mcrcon} -H 127.0.0.1 -P 25575 "save-all"
+        rcon() {
+          ${pkgs.coreutils}/bin/timeout 15s \
+            ${mcrcon} -H 127.0.0.1 -P 25575 "$@"
+        }
 
-        # Request normal shutdown.
-        ${mcrcon} -H 127.0.0.1 -P 25575 "stop" || true
+        # systemd can invoke ExecStop after Java has exited.
+        if [ -z "''${MAINPID:-}" ] || ! kill -0 "$MAINPID" 2>/dev/null; then
+          echo "GTNH is already stopped."
+          exit 0
+        fi
 
-        # Wait for Java to terminate.
+        # Coordinate with the backup service.
+        exec 9>/run/lock/gtnh-world.lock
+        ${pkgs.util-linux}/bin/flock -x 9
+
+        if ! kill -0 "$MAINPID" 2>/dev/null; then
+          echo "GTNH exited while waiting for backup."
+          exit 0
+        fi
+
+        echo "Saving GTNH world..."
+
+        if ! rcon "save-all"; then
+          echo "WARNING: RCON save failed; systemd will use SIGINT." >&2
+          exit 1
+        fi
+
+        echo "Requesting GTNH shutdown..."
+
+        # Minecraft may close RCON before returning a response.
+        if ! rcon "stop"; then
+          echo "RCON stop returned an error; checking Java process." >&2
+        fi
+
+        # Wait for Minecraft to finish shutting down.
+        count=0
         while kill -0 "$MAINPID" 2>/dev/null; do
+          if [ "$count" -ge 120 ]; then
+            echo "ERROR: GTNH did not stop within 120 seconds." >&2
+            exit 1
+          fi
+
           ${pkgs.coreutils}/bin/sleep 1
+          count=$((count + 1))
         done
+
+        echo "GTNH stopped."
     '';
 
 in
@@ -144,7 +181,7 @@ in
 
             ExecStop = "+${stopScript}";
 
-            TimeoutStopSec = 180;
+            TimeoutStopSec = 1020;
             KillSignal = "SIGINT";
             Restart = "no";
         };

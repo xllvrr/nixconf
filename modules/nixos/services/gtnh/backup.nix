@@ -8,72 +8,80 @@ let
     mcrcon = "${pkgs.mcrcon}/bin/mcrcon";
 
     backupScript = pkgs.writeShellScript "gtnh-backup" ''
-        set -euo pipefail
+        set -eu
 
         export RESTIC_REPOSITORY="${repoDir}"
         export RESTIC_PASSWORD_FILE="$CREDENTIALS_DIRECTORY/restic-password"
 
-        running=0
         paused=0
+        running=0
 
         rcon() {
-          ${mcrcon} -H 127.0.0.1 -P 25575 "$@"
+          ${pkgs.coreutils}/bin/timeout 30s \
+            ${mcrcon} -H 127.0.0.1 -P 25575 "$@"
         }
 
         resume_saves() {
           if [ "$paused" -eq 1 ]; then
-            echo "Restoring Minecraft autosaves..."
-            rcon "save-on" || {
-              echo "WARNING: Failed to restore Minecraft autosaves" >&2
+            echo "Re-enabling Minecraft saves..."
+            if rcon "save-on"; then
+              paused=0
+            else
+              echo "ERROR: Could not re-enable Minecraft saves!" >&2
               return 1
-            }
-            paused=0
+            fi
           fi
         }
 
-        # Always try to resume saving after an error.
-        trap resume_saves EXIT
+        # Always try to re-enable saving on exit.
+        trap 'resume_saves' EXIT
+
+        # Shared lock with the shutdown script.
+        exec 9>/run/lock/gtnh-world.lock
+        ${pkgs.util-linux}/bin/flock -x 9
 
         if ${pkgs.systemd}/bin/systemctl is-active --quiet gtnh.service; then
-          echo "GTNH is running; preparing live backup."
+          running=1
 
           export MCRCON_PASS="$(
             ${pkgs.coreutils}/bin/cat \
               "$CREDENTIALS_DIRECTORY/rcon-password"
           )"
 
-          # Check connectivity before changing save state.
+          echo "GTNH running: preparing live backup."
+
+          # Confirm RCON is available before touching save state.
           rcon "list"
 
-          # Prevent normal world saves during the copy.
+          # Flush current world state before pausing ordinary saves.
+          rcon "save-all"
           rcon "save-off"
           paused=1
-
-          # Request an explicit world save.
-          rcon "save-all"
-
-          running=1
         else
-          echo "GTNH is stopped; backing up offline."
+          echo "GTNH stopped: performing offline backup."
         fi
 
-        # Backup current server directory.
+        # Only a completed backup creates a retained snapshot.
         ${restic} backup "${serverDir}" \
+          --tag gtnh \
           --exclude "logs" \
           --exclude "crash-reports"
 
-        # Restore normal saving immediately after backup.
-        if [ "$running" -eq 1 ]; then
-          resume_saves
-        fi
+        # Resume Minecraft saves before maintenance.
+        resume_saves
 
-        trap - EXIT
+        # Allow shutdown while repository maintenance proceeds.
+        ${pkgs.util-linux}/bin/flock -u 9
 
-        # Retention and cleanup.
+        echo "Pruning older GTNH snapshots..."
+
         ${restic} forget \
+          --tag gtnh \
           --keep-daily 7 \
           --keep-weekly 4 \
           --prune
+
+        trap - EXIT
 
         echo "GTNH backup completed successfully."
     '';
@@ -103,7 +111,7 @@ in
 
             ExecStart = backupScript;
 
-            TimeoutStartSec = "infinity";
+            TimeoutStartSec = 900;
         };
     };
 
@@ -113,7 +121,7 @@ in
         wantedBy = [ "timers.target" ];
 
         timerConfig = {
-            OnCalendar = "*-*-* 00,06,12,18:00:00";
+            OnCalendar = "*-*-* 03:00:00";
             Persistent = true;
             Unit = "gtnh-backup.service";
         };
