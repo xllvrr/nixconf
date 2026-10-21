@@ -97,18 +97,18 @@ let
     stopScript = pkgs.writeShellScript "gtnh-stop" ''
         set -eu
 
+        # Read the original root-owned credential.
         export MCRCON_PASS="$(
-          ${pkgs.coreutils}/bin/cat \
-            "$CREDENTIALS_DIRECTORY/rcon-password"
+          ${pkgs.coreutils}/bin/cat /etc/credstore/gtnh-rcon
         )"
 
-        # Save first. Abort on failure.
+        # Ask Minecraft to save its world.
         ${mcrcon} -H 127.0.0.1 -P 25575 "save-all"
 
-        # The connection may close as Minecraft exits.
+        # Request normal shutdown.
         ${mcrcon} -H 127.0.0.1 -P 25575 "stop" || true
 
-        # Keep ExecStop active until Java exits.
+        # Wait for Java to terminate.
         while kill -0 "$MAINPID" 2>/dev/null; do
           ${pkgs.coreutils}/bin/sleep 1
         done
@@ -116,6 +116,9 @@ let
 
 in
 {
+
+    imports = [ ./backup.nix ];
+
     systemd.services.gtnh = {
         description = "GTNH 2.9.0 RC2 Server";
 
@@ -139,7 +142,7 @@ in
                 ${java} -Xms6G -Xmx8G -Dfml.readTimeout=180 -Duser.language=en @java9args.txt -jar lwjgl3ify-forgePatches.jar nogui
             '';
 
-            ExecStop = stopScript;
+            ExecStop = "+${stopScript}";
 
             TimeoutStopSec = 180;
             KillSignal = "SIGINT";
