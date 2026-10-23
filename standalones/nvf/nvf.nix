@@ -185,6 +185,15 @@
             };
         };
 
+        luaConfigRC.conform_format_command = ''
+            vim.api.nvim_create_user_command("Format", function()
+              require("conform").format({
+                async = true,
+                lsp_format = "fallback",
+              })
+            end, { desc = "Format current buffer asynchronously" })
+        '';
+
         # =============================================================================
         # SNIPPETS
         # =============================================================================
@@ -263,7 +272,7 @@
                 key = "<leader>cf";
                 mode = "n";
                 silent = true;
-                action = ":lua require('conform').format({ async = true, lsp_fallback = true })<CR>";
+                action = "<cmd>Format<CR>";
                 desc = "Format current buffer";
             }
             # Using trouble
