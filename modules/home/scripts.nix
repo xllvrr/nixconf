@@ -124,11 +124,16 @@ let
         ];
         text = ''
             if ! tmux has-session -t gtnh 2>/dev/null; then
-              tmux new-session -d -s gtnh -n server \
-                "journalctl -u gtnh -f"
-              tmux split-window -v -p 30 -t gtnh:server
-              tmux select-pane -t gtnh:server.0 -T journal
-              tmux select-pane -t gtnh:server.1 -T control
+              journal_pane="$(
+                tmux new-session -d -P -F '#{pane_id}' -s gtnh -n server \
+                  "journalctl -u gtnh -f"
+              )"
+              control_pane="$(
+                tmux split-window -v -p 30 -P -F '#{pane_id}' \
+                  -t "$journal_pane"
+              )"
+              tmux select-pane -t "$journal_pane" -T journal
+              tmux select-pane -t "$control_pane" -T control
             fi
 
             if [ -n "''${TMUX:-}" ]; then
