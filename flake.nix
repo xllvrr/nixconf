@@ -44,10 +44,6 @@
         "steam"
         "steam-unwrapped"
         "vivaldi"
-        "vscode"
-        "vscode-extension-github-copilot"
-        "vscode-extension-mhutchie-git-graph"
-        "vscode-extension-ms-vscode-cpptools"
         "widevine-cdm"
         "zoom"
       ];

@@ -10,7 +10,6 @@
     ../../modules/home/apps/office/onlyoffice.nix
     ../../modules/home/apps/terminal/kitty.nix
     ../../modules/home/apps/video/freetube.nix
-    ../../modules/home/apps/programming/vscode.nix
     ../../modules/home/scripts.nix
     ../../modules/home/suites/defaults.nix
     ../../modules/home/suites/audio.nix
