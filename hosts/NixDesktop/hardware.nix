@@ -75,6 +75,20 @@
       gutenprint
     ];
   };
+
+  hardware.printers = {
+    ensurePrinters = [
+      {
+        name = "HP_LaserJet_MFP_M227fdw_7FB83C";
+        description = "HP LaserJet MFP M227fdw";
+        deviceUri = "ipp://NPI7FB83C.local:631/ipp/print";
+        model = "everywhere";
+        ppdOptions.PageSize = "A4";
+      }
+    ];
+    ensureDefaultPrinter = "HP_LaserJet_MFP_M227fdw_7FB83C";
+  };
+
   services.avahi = {
     enable = true;
     nssmdns4 = true;
