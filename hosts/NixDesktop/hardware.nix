@@ -82,7 +82,7 @@
         name = "HP_LaserJet_MFP_M227fdw_7FB83C";
         description = "HP LaserJet MFP M227fdw";
         deviceUri = "ipp://NPI7FB83C.local:631/ipp/print";
-        model = "everywhere";
+        model = "HP/hp-laserjet_pro_mfp_m227-m231-ps.ppd.gz";
         ppdOptions.PageSize = "A4";
       }
     ];
