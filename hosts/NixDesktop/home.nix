@@ -58,6 +58,8 @@
     cp = "cp -i";
     df = "df -h";
     cd = "z";
+    gtnh-start = "sudo systemctl start gtnh";
+    gtnh-stop = "sudo systemctl stop gtnh";
   };
 
   xdg = {
