@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{
+    pkgs,
+    pkgsUnstable,
+    ...
+}:
 {
     home.packages = with pkgs; [
         nodejs
@@ -8,10 +12,11 @@
 
     programs.codex = {
         enable = true;
+        package = pkgsUnstable.codex;
 
         settings = {
-            model = "gpt-5.6-sol";
-            model_reasoning_effort = "medium";
+            model = "gpt-6.2-sol";
+            model_reasoning_effort = "high";
             approval_policy = "on-request";
             sandbox_mode = "workspace-write";
             sandbox_workspace_write.network_access = true;
