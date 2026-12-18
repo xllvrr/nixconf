@@ -40,6 +40,21 @@
         zoom-us
         anki
         mpc
+
+        opencode
+        (unsloth-desktop.override {
+            buildFHSEnv =
+                args:
+                pkgs.buildFHSEnv (
+                    args
+                    // {
+                        profile = args.profile + ''
+                            export UNSLOTH_STUDIO_MODELS_DIRS=/mnt/games/Models/Qwen4
+                            export UNSLOTH_LLAMA_CPP_BACKEND=vulkan
+                        '';
+                    }
+                );
+        })
     ];
 
     home.sessionVariables = {
@@ -73,8 +88,6 @@
             pictures = "/mnt/media/Pictures";
         };
     };
-
-    xllvr.qwen4.modelDirectory = "/mnt/games/Models/Qwen4";
 
     # Disable home manager defaulting to man-db
     programs.man.enable = false;
