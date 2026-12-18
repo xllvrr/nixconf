@@ -74,6 +74,8 @@
         };
     };
 
+    xllvr.qwen4.modelDirectory = "/mnt/games/Models/Qwen4";
+
     # Disable home manager defaulting to man-db
     programs.man.enable = false;
 

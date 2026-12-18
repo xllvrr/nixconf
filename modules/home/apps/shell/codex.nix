@@ -8,6 +8,7 @@
         nodejs
         mcp-nixos
         docker
+        bubblewrap
     ];
 
     programs.codex = {
@@ -18,6 +19,7 @@
             model = "gpt-6.2-sol";
             model_reasoning_effort = "high";
             approval_policy = "on-request";
+            approvals_reviewer = "auto_review";
             sandbox_mode = "workspace-write";
             sandbox_workspace_write.network_access = true;
 
