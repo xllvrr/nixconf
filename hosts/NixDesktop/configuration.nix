@@ -87,7 +87,7 @@ in
 
     # Enable Mullvad
     services.mullvad-vpn.enable = true;
-    services.mullvad-vpn.package = pkgs.mullvad-vpn;
+    services.mullvad-vpn.gui.enable = true;
 
     # Enable polkit
     security.polkit.enable = true;

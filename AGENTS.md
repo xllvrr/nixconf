@@ -24,7 +24,7 @@ abstractions or speculative cleanup.
 - Host: `NixDesktop`
 - Architecture: `x86_64-linux`
 - User: `xllvr`
-- Stable package set: NixOS `26.05`
+- Stable package set: NixOS `26.11`
 - Additional package set: `nixpkgs-unstable`, exposed as `pkgsUnstable`
 - Home Manager is embedded in the NixOS configuration.
 - Niri is the only active compositor/session. Greetd defaults to
