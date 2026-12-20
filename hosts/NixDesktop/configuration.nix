@@ -36,6 +36,13 @@ in
     boot.loader.efi.canTouchEfiVariables = true;
     boot.initrd.kernelModules = [ "amdgpu" ];
 
+    # The Jomaa T8100 trackpad enumerates as a fake Apple Magic Trackpad
+    # (05ac:0265) without product strings. hid_magicmouse mishandles its
+    # non-standard Apple touch protocol (-71 EPROTO) and drops button
+    # events; without it the pad is served by hid-multitouch + hid-generic.
+    # No other Apple HID devices are present, so a global blacklist is safe.
+    boot.blacklistedKernelModules = [ "hid_magicmouse" ];
+
     networking.hostName = "NixDesktop"; # Define your hostname.
     networking.networkmanager.enable = true;
 
