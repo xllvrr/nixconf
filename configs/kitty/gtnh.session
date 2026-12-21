@@ -1,0 +1,5 @@
+title journal
+launch kitty-unserialize-data='{"id": 1}' journalctl --unit gtnh --follow
+title control
+launch
+set_layout_state {"class": "Splits", "opts": {}, "pairs": {"one": 1, "two": 0, "horizontal": false, "bias": 0.7}, "all_windows": {"active_group_idx": 0, "active_group_history": [], "window_groups": [{"id": 1, "window_ids": [1, 0]}]}}

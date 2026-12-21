@@ -2,6 +2,7 @@
     inputs,
     lib,
     pkgs,
+    repoRoot,
     ...
 }:
 let
@@ -92,55 +93,41 @@ let
         '';
     };
 
-    # Tmux sessions.
-    tmux-music = pkgs.writeShellApplication {
-        name = "tmux-music";
-        runtimeInputs = [
-            pkgs.tmux
-            pkgs.rmpc
-        ];
+    # GTHN journal viewer session, opened in a dedicated kitty OS window.
+    gtnh-session = pkgs.writeTextFile {
+        name = "gtnh-kitty-session";
+        text = builtins.readFile (repoRoot + "/configs/kitty/gtnh.session");
+    };
+
+    # Music player, run directly in the kitty window spawned by niri.
+    music = pkgs.writeShellApplication {
+        name = "music";
+        runtimeInputs = [ pkgs.rmpc ];
         text = ''
-            tmux has-session -t music 2>/dev/null ||
-                tmux new-session -d -s music -n "rmpc" "rmpc";
-            tmux attach -t music
+            exec rmpc
         '';
     };
 
-    tmux-nixconf = pkgs.writeShellApplication {
-        name = "tmux-nixconf";
-        runtimeInputs = [ pkgs.tmux ];
+    # Editor shell for this repository, run directly in the kitty window spawned by niri.
+    nixconf = pkgs.writeShellApplication {
+        name = "nixconf";
+        runtimeInputs = [ pkgs.fish ];
         text = ''
-            tmux has-session -t nixconf 2>/dev/null || \
-              tmux new-session -d -s nixconf -c "$HOME/nixconf"
-            tmux attach -t nixconf
+            cd "$HOME/nixconf"
+            exec fish
         '';
     };
 
-    tmux-gtnh = pkgs.writeShellApplication {
-        name = "tmux-gtnh";
+    # GTHN journal viewer. Spawns its own kitty OS window from a session file
+    # so the layout (journal on top, control shell below) is restored.
+    gtnh = pkgs.writeShellApplication {
+        name = "gtnh";
         runtimeInputs = [
-            pkgs.tmux
+            pkgs.kitty
             pkgs.systemd
         ];
         text = ''
-            if ! tmux has-session -t gtnh 2>/dev/null; then
-              journal_pane="$(
-                tmux new-session -d -P -F '#{pane_id}' -s gtnh -n server \
-                  "journalctl -u gtnh -f"
-              )"
-              control_pane="$(
-                tmux split-window -v -p 30 -P -F '#{pane_id}' \
-                  -t "$journal_pane"
-              )"
-              tmux select-pane -t "$journal_pane" -T journal
-              tmux select-pane -t "$control_pane" -T control
-            fi
-
-            if [ -n "''${TMUX:-}" ]; then
-              exec tmux switch-client -t gtnh
-            else
-              exec tmux attach-session -t gtnh
-            fi
+            exec kitty --session ${gtnh-session}
         '';
     };
 in
@@ -149,9 +136,9 @@ in
         fuzzclip
         noctalia-shot
         record-audio
-        tmux-music
-        tmux-nixconf
-        tmux-gtnh
+        music
+        nixconf
+        gtnh
     ];
 
     systemd.user.services.record-audio = {
