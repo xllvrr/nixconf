@@ -99,6 +99,22 @@ let
         text = builtins.readFile (repoRoot + "/configs/kitty/gtnh.session");
     };
 
+    # Cheatsheet of the kitty keybinds and the niri keybinds that drive the
+    # kitty workflow.
+    kitty-keybinds-sheet = pkgs.writeTextFile {
+        name = "kitty-keybinds";
+        text = builtins.readFile (repoRoot + "/configs/kitty/keybinds.md");
+    };
+
+    # Show the kitty cheatsheet in the terminal pager.
+    kitty-help = pkgs.writeShellApplication {
+        name = "kitty-help";
+        runtimeInputs = [ pkgs.bat ];
+        text = ''
+            exec bat --paging=always ${kitty-keybinds-sheet}
+        '';
+    };
+
     # Music player, run directly in the kitty window spawned by niri.
     music = pkgs.writeShellApplication {
         name = "music";
@@ -139,6 +155,7 @@ in
         music
         nixconf
         gtnh
+        kitty-help
     ];
 
     systemd.user.services.record-audio = {
