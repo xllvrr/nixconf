@@ -1,7 +1,10 @@
 { ... }: {
     imports = [
         ../apps/shell/fish.nix
-        ../apps/shell/opencode.nix
+        ../apps/shell/llama-router.nix
+        ../apps/shell/pi.nix
+        # OpenCode disabled for now in favour of Pi:
+        # ../apps/shell/opencode.nix
         ../apps/shell/yazi.nix
         ../apps/shell/zoxide.nix
         ../apps/shell/oh-my-posh.nix
