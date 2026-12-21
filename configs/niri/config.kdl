@@ -12,6 +12,12 @@ input {
         scroll-button 277
         scroll-button-lock
     }
+
+    // Touchpad tuning
+    touchpad {
+        tap
+        natural-scroll
+    }
 }
 
 // =============================================================================
