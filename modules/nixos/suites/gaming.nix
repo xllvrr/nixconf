@@ -21,11 +21,10 @@
         lutris
         r2modman
 
+        # FFXIV
+        xivlauncher
+
         # Minecraft
         prismlauncher
-
-        # Emulators
-        melonds
-        mgba
     ];
 }
