@@ -1,3 +1,5 @@
+os_window_class gtnh
+os_window_title gtnh
 title journal
 launch kitty-unserialize-data='{"id": 1}' journalctl --unit gtnh --follow
 title control

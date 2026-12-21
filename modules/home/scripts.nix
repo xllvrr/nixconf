@@ -139,7 +139,6 @@ in
         music
         nixconf
         gtnh
-        kitty-help
     ];
 
     systemd.user.services.record-audio = {

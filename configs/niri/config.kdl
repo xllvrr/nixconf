@@ -61,6 +61,10 @@ workspace "gaming" {
     open-on-output "DP-1"
 }
 
+workspace "servers" {
+    open-on-output "HDMI-A-1"
+}
+
 // =============================================================================
 // GESTURES
 // =============================================================================
@@ -138,13 +142,18 @@ window-rule {
 }
 
 window-rule {
-    match at-startup=true app-id=r#"^kitty$"# title="music"
+    match app-id=r#"^music$"#
     open-on-workspace "music"
 }
 
 window-rule {
-    match at-startup=true app-id=r#"^kitty$"# title="nixconf"
+    match app-id=r#"^nixconf$"#
     open-on-workspace "code"
+}
+
+window-rule {
+    match app-id=r#"^gtnh$"#
+    open-on-workspace "servers"
 }
 
 window-rule {
@@ -181,13 +190,14 @@ spawn-sh-at-startup "awww-daemon"
 spawn-sh-at-startup "awww img \"$HOME/.config/niri/wallpaper.png\" --transition-type none"
 spawn-sh-at-startup "fcitx5 -d"
 spawn-sh-at-startup "noctalia"
-spawn-sh-at-startup "kitty --title music --detach music"
-spawn-sh-at-startup "kitty --title nixconf --detach nixconf"
+spawn-sh-at-startup "kitty --class music --title music --detach music"
+spawn-sh-at-startup "kitty --class nixconf --title nixconf --detach nixconf"
 spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 spawn-sh-at-startup "safeeyes"
 spawn-sh-at-startup "nicotine-plus"
 spawn-at-startup "obsidian"
+spawn-at-startup "gtnh"
 
 // =============================================================================
 // HOTKEY OVERLAY
