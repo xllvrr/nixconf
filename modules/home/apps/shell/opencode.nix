@@ -13,8 +13,11 @@ let
   modelFile = "${modelDirectory}/${quant}/Qwen4-35B-A3B-${quant}-00001-of-00002.gguf";
   host = "127.0.0.1";
   port = "8081";
-  contextSize = 32768;
+  # Context must cover a full request (limit.input + limit.output) so the
+  # server never rejects or truncates a maximum-sized request.
+  contextSize = 49152;
   outputSize = 8192;
+  inputSize = contextSize - outputSize;
 
   llamaServer = lib.getExe' pkgsUnstable.llama-cpp-vulkan "llama-server";
 in
@@ -30,6 +33,12 @@ in
 
     settings = {
       model = "local/${model}";
+
+      # With a small context window, the default 15k-token keep-tail
+      # immediately re-filled the window after compaction, looping until the
+      # token limit was hit. Keep the tail well below the compaction trigger
+      # point (window minus the 16k minimum buffer).
+      compaction.keep.tokens = 5000;
 
       providers.local = {
         name = "llama.cpp (local)";
@@ -54,6 +63,7 @@ in
           };
           limit = {
             context = contextSize;
+            input = inputSize;
             output = outputSize;
           };
           # Qwen4 thinking-mode sampling.
