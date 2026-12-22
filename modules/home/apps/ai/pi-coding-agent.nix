@@ -47,10 +47,4 @@ in
             };
         };
     };
-
-    # Get extensions
-    home.file.".pi/agent/extensions" = {
-        source = repoRoot + "/configs/pi/extensions";
-        recursive = true;
-    };
 }
