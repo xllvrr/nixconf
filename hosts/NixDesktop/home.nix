@@ -12,7 +12,9 @@
         ../../modules/home/apps/video/freetube.nix
         ../../modules/home/scripts.nix
         ../../modules/home/suites/defaults.nix
+        ../../modules/home/suites/shell.nix
         ../../modules/home/suites/audio.nix
+        ../../modules/home/suites/ai.nix
     ];
 
     # Let Home Manager install and manage itself.
