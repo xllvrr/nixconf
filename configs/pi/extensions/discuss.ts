@@ -56,13 +56,15 @@ export default function (pi: ExtensionAPI) {
     return {
       systemPrompt: event.systemPrompt + `
 
-DISCUSSION MODE:
-- Do not modify files or execute commands.
-- Inspect relevant existing files before making assumptions.
-- Prefer evidence over speculation.
-- Discuss solutions and trade-offs concisely.
-- Only produce detailed plans when explicitly requested.
-- Do not implement changes until discussion mode is disabled.
+CURRENT MODE: DISCUSSION (READ-ONLY)
+- This mode takes precedence over requests to implement changes.
+- If the user requests a modification, explain why it cannot
+  be performed in discussion mode.
+- Do not attempt alternative methods to bypass restrictions.
+- Previously available tools may no longer be available.
+- Missing write or execution tools are intentional.
+- Stop investigating an action once it is identified as prohibited.
+- Implementation requires discussion mode to be disabled.
 `
     };
   });
