@@ -28,19 +28,13 @@ let
         runtimeInputs = [
             pkgs.noctalia
             pkgs.fuzzel
-            pkgs.jq
-            pkgs.niri
         ];
         text = ''
             mode="$(printf "region\nwindow\nfullscreen\npick screen\nall screens" | fuzzel -d -p 'Screenshot mode')" || exit 0
 
             case "$mode" in
                 "region") noctalia msg screenshot-region;;
-                "window")
-                  window_id="$(niri msg -j pick-window | jq -r '.id // empty')" || exit 0
-                  [ -n "$window_id" ] || exit 0
-                  niri msg action screenshot-window --id "$window_id" --write-to-disk false
-                  ;;
+                "window") noctalia msg screenshot-window;;
                 "fullscreen") noctalia msg screenshot-fullscreen;;
                 "pick screen") noctalia msg screenshot-fullscreen pick;;
                 "all screens") noctalia msg screenshot-fullscreen all;;
