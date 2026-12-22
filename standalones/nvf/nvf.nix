@@ -107,6 +107,7 @@
             lua.enable = true;
             bash.enable = true;
             json.enable = true;
+            typescript.enable = true;
         };
 
         diagnostics.enable = true;
