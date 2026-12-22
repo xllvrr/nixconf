@@ -27,13 +27,6 @@
 - Do not claim success without verification.
 - Do not commit changes unless explicitly requested.
 
-## Discussion Mode
-
-- Respect read-only restrictions when discussion mode is active.
-- Focus on understanding, evaluation and decision-making.
-- Inspect relevant context without modifying files.
-- Do not begin implementation until discussion mode is disabled.
-
 ## Task Scope
 
 - Match the depth of investigation to the complexity of the task.
