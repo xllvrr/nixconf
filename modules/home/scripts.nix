@@ -26,7 +26,7 @@ let
     noctalia-shot = pkgs.writeShellApplication {
         name = "noctalia-shot";
         runtimeInputs = [
-            inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+            pkgs.noctalia
             pkgs.fuzzel
             pkgs.jq
             pkgs.niri

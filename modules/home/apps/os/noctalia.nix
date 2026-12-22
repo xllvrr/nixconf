@@ -1,18 +1,12 @@
 {
-  inputs,
-  repoRoot,
-  ...
+    repoRoot,
+    ...
 }:
 {
-  imports = [
-    inputs.noctalia.homeModules.default
-  ];
+    stylix.targets.noctalia.enable = false;
 
-  # The TOML file already defines Noctalia's theme and appearance.
-  stylix.targets.noctalia.enable = false;
-
-  programs.noctalia = {
-    enable = true;
-    settings = repoRoot + "/configs/noctalia/config.toml";
-  };
+    programs.noctalia = {
+        enable = true;
+        settings = repoRoot + "/configs/noctalia/config.toml";
+    };
 }
