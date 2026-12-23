@@ -15,7 +15,7 @@ in
         context = repoRoot + "/configs/ai/AGENTS.md";
         settings = {
             defaultProvider = "local";
-            defaultModel = "tiel-35b";
+            defaultModel = "dirk-27b";
             defaultThinkingLevel = "medium";
             # Tune compaction to reduce compaction loops (leaving too little space to work and constantly spiralling into compaction)
             compaction = {
@@ -46,5 +46,10 @@ in
                 }) cfg.models;
             };
         };
+    };
+
+    home.file.".pi/agent/prompts" = {
+        source = repoRoot + "/configs/pi/prompts";
+        recursive = true;
     };
 }
