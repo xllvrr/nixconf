@@ -65,6 +65,7 @@ position = [1920, 0]
 [[workspace]]
 name = "code"
 home_output = "HDMI-A-1"
+layout.mode = "master"
 
 [[workspace]]
 name = "vibing"
