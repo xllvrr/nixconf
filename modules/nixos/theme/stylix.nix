@@ -1,5 +1,5 @@
 # Stylix Configuration
-{ pkgs, ... }:
+{ pkgs, repoRoot, ... }:
 {
   home-manager.users.xllvr.xdg.configFile.Kvantum.force = true;
 
@@ -9,7 +9,7 @@
 
     base16Scheme = "${pkgs.base16-schemes}/share/themes/kanagawa.yaml";
 
-    image = ./Wallpaper.png;
+    image = repoRoot + "/Wallpaper.png";
 
     cursor.package = pkgs.bibata-cursors;
     cursor.name = "Bibata-Modern-Ice";

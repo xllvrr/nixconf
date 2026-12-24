@@ -403,7 +403,7 @@ wallpaper_scheme = "m3-content"
     enable_community_templates = false
 
 [wallpaper]
-directory = "/home/xllvr/nixconf/m"
+directory = ""
 edge_smoothness = 0.05
 enabled = true
 fill_color = "#000000"
@@ -411,6 +411,9 @@ fill_mode = "crop"
 transition = [ "fade", "disc", "stripes", "wipe", "honeycomb" ]
 transition_duration = 1500.0
 transition_on_startup = true
+
+[wallpaper.default]
+path = "/home/xllvr/nixconf/Wallpaper.png"
 
     [wallpaper.automation]
     enabled = false
