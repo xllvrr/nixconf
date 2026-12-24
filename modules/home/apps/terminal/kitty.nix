@@ -7,6 +7,9 @@
 
         settings = {
 
+            # Layouts
+            enabled_layouts = "splits:proportional=true;equalize_on_window_close=false;split_axis=auto,stack";
+
             # Tabs
             tab_bar_edge = "top";
             tab_title_template = " {title} ";
@@ -40,13 +43,17 @@
             "ctrl+9" = "goto_tab 9";
 
             # Windows (splits)
-            "ctrl+alt+j" = "launch --location=hsplit";
-            "ctrl+alt+k" = "launch --location=vsplit";
+            "ctrl+alt+," = "launch --location=hsplit";
+            "ctrl+alt+." = "launch --location=vsplit";
             "ctrl+alt+r" = "layout_action rotate";
             "ctrl+shift+h" = "neighboring_window left";
             "ctrl+shift+j" = "neighboring_window down";
             "ctrl+shift+k" = "neighboring_window up";
             "ctrl+shift+l" = "neighboring_window right";
+            "alt+shift+h" = "move_window left";
+            "alt+shift+j" = "move_window down";
+            "alt+shift+k" = "move_window up";
+            "alt+shift+l" = "move_window right";
         };
 
         extraConfig = ''
