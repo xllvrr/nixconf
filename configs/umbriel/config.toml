@@ -1,0 +1,226 @@
+# Nix-managed source: modules/home/wm/umbriel.nix
+# Live-reloaded by Umbriel. Theme file written by Noctalia's umbriel template.
+
+[include.optional]
+files = ["noctalia.toml"]
+
+[general]
+# XWayland: built-in, on by default — nothing to set.
+autostart = [
+    "fcitx5 -d",
+    "noctalia",
+    "kitty --class music --title music --detach music",
+    "kitty --class nixconf --title nixconf --detach nixconf",
+    "wl-paste --type text --watch cliphist store",
+    "wl-paste --type image --watch cliphist store",
+    "safeeyes",
+    "nicotine-plus",
+    "obsidian",
+    "gtnh",
+]
+
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.2   # viewport widths; re-tune after first login
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+# Elecom Huge trackball (exact name from `libinput list-devices`); the Jomaa
+# T8100 trackpad is a separate device already handled by the hid_magicmouse
+# blacklist in configuration.nix. Verify the exact libinput Name before use.
+[[input.device]]
+name = "Elecom Huge"
+scroll_button = "MouseForward"
+scroll_button_lock = true
+
+[layout]
+gap = 16
+
+[layout.scrolling]
+center_underfull_strip = true
+
+[appearance]
+prefer_no_csd = true
+border_width = 2
+corner_radius = 12
+
+[appearance.shadow]
+enabled = false
+
+[colors.border]
+focused = "#7E9CD8"
+unfocused = "#7E9CD880"
+
+[output."DP-1"]
+mode = "1920x1080"
+position = [0, 0]
+
+[output."HDMI-A-1"]
+mode = "1680x1050"
+position = [1920, 0]
+
+# Workspaces (music/notes/servers are scratchpads now)
+[[workspace]]
+name = "code"
+home_output = "HDMI-A-1"
+
+[[workspace]]
+name = "vibing"
+home_output = "HDMI-A-1"
+
+[[workspace]]
+name = "browser"
+home_output = "DP-1"
+
+[[workspace]]
+name = "gaming"
+home_output = "DP-1"
+
+# Scratchpads: niri floating pad + the three converted workspaces
+[[scratchpad]]
+name = "floating"
+
+[[scratchpad]]
+name = "music"
+
+[[scratchpad]]
+name = "notes"
+
+[[scratchpad]]
+name = "servers"
+
+# Window rules — catch-all FIRST; last-writer-wins per field (resolve.cpp).
+# Floating rules MUST keep default_maximize = false after the catch-all
+# (view_lifecycle.cpp maximizes floating windows otherwise).
+[[window_rule]]
+default_maximize = true
+
+[[window_rule]]
+match.app_id = "^(steam|Steam|steam_app_\\d+)$"
+default_workspace = "gaming"
+
+[[window_rule]]
+match.app_id = "^chromium$"
+match.title = "Picture-in-Picture"
+default_floating = true
+default_maximize = false
+
+[[window_rule]]
+match.app_id = "^music$"
+default_scratchpad = "music"
+
+[[window_rule]]
+match.app_id = "^nixconf$"
+default_workspace = "code"
+
+[[window_rule]]
+match.app_id = "^gtnh$"
+default_scratchpad = "servers"
+
+[[window_rule]]
+match.at_startup = true
+match.app_id = "^chromium$"
+default_workspace = "browser"
+
+[[window_rule]]
+match.at_startup = true
+match.app_id = "^(obsidian|md\\.obsidian\\.Obsidian)$"
+default_scratchpad = "notes"
+
+[[window_rule]]
+match.at_startup = true
+match.app_id = "^(org\\.nicotine_plus\\.Nicotine|nicotine-plus|nicotine)$"
+default_scratchpad = "music"
+
+[[window_rule]]
+match.app_id = "(pavucontrol|blueman-manager)$"
+default_floating = true
+default_maximize = false
+
+[[window_rule]]
+match.app_id = "^thunar$"
+default_floating = true
+default_maximize = false
+
+[keybinds]
+# Launchers / UX (full list: mapping.md cat. 11, one row per bind)
+"Mod+Return" = "spawn kitty"
+"Alt+Space" = "spawn noctalia msg panel-toggle launcher || fuzzel"
+"Mod+O" = "overview-toggle"
+"Mod+C" = { action = "window-close", repeat = false }
+"Mod+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+Z" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+Z" = { action = "window-toggle-floating", repeat = false }
+
+# Focus / move
+"Mod+H" = "window-focus-left"
+"Mod+J" = "window-focus-down"
+"Mod+K" = "window-focus-up"
+"Mod+L" = "window-focus-right"
+"Mod+Ctrl+H" = "window-swap-left"
+"Mod+Ctrl+L" = "window-swap-right"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Ctrl+Shift+H" = "column-move-left"
+"Mod+Ctrl+Shift+L" = "column-move-right"
+"Mod+Minus" = "window-modify-primary-extent -0.10"
+"Mod+Equal" = "window-modify-primary-extent +0.10"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.10"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.10"
+"Mod+BackSpace" = "window-set-secondary-extent 0.5"
+
+# Columns
+"Mod+Alt+H" = { action = "window-consume-or-expel-left", repeat = false }
+"Mod+Alt+L" = { action = "window-consume-or-expel-right", repeat = false }
+"Mod+Alt+J" = "window-consume-from-left"
+"Mod+Alt+K" = "window-consume-from-right"
+"Mod+W" = "column-toggle-tabbed"
+"Mod+Shift+F" = "window-set-primary-extent 1.0"
+"Mod+Shift+E" = "window-set-primary-extent 1.0"
+
+# Workspaces / monitors
+"Mod+Shift+H" = "workspace-move-to-output-left"
+"Mod+Shift+J" = "workspace-move-to-output-down"
+"Mod+Shift+K" = "workspace-move-to-output-up"
+"Mod+Shift+L" = "workspace-move-to-output-right"
+"Mod+Comma" = "output-focus-previous"
+"Mod+Period" = "output-focus-next"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+0" = "workspace-switch --index 10"
+"Mod+Shift+1" = "window-move-to-workspace --index 1"
+"Mod+Shift+2" = "window-move-to-workspace --index 2"
+"Mod+Shift+3" = "window-move-to-workspace --index 3"
+"Mod+Shift+4" = "window-move-to-workspace --index 4"
+"Mod+Shift+5" = "window-move-to-workspace --index 5"
+"Mod+Shift+6" = "window-move-to-workspace --index 6"
+"Mod+Shift+7" = "window-move-to-workspace --index 7"
+"Mod+Shift+8" = "window-move-to-workspace --index 8"
+"Mod+Shift+9" = "window-move-to-workspace --index 9"
+"Mod+Shift+0" = "window-move-to-workspace --index 10"
+
+# Scratchpads (niri floating pad + converted workspaces)
+"Mod+M" = "window-move-to-scratchpad floating"
+"Mod+Shift+M" = "scratchpad-toggle floating"
+"Mod+Alt+M" = "scratchpad-toggle music"
+"Mod+Alt+N" = "scratchpad-toggle notes"
+"Mod+Alt+S" = "scratchpad-toggle servers"
+
+# Session / tools
+"Mod+Shift+R" = "config-reload"
+"Mod+Ctrl+Q" = { action = "session-quit skip-confirmation", repeat = false }
+"Mod+Alt+V" = "spawn noctalia msg panel-toggle clipboard || fuzzclip"
+"Mod+Shift+S" = "spawn noctalia-shot"
+"Mod+Alt+F" = "spawn thunar"
+"Mod+B" = "spawn vivaldi"
+"Mod+E" = "spawn kitty --detach yazi"
+"Mod+R" = "spawn record-audio"

@@ -24,24 +24,21 @@ in
         ../../modules/nixos/theme/stylix.nix # Stylix theme
         ../../modules/nixos/suites/gaming.nix # Gaming suite
         ../../modules/nixos/services/gtnh/default.nix # GTNH server
-        ../../modules/nixos/services/greetd.nix # Import greeter
+        ../../modules/nixos/services/noctalia-greeter.nix # Import greeter
+        # ../../modules/nixos/services/greetd.nix # Import greeter
         ../../modules/nixos/services/nicotine.nix # Nicotine+ + firewall
         ../../modules/nixos/services/syncthing.nix # Syncthing daemon
         ../../modules/nixos/thunar.nix # Thunar + GVFS/Tumbler helpers
-        ../../modules/nixos/wm/niri.nix # Niri session
+        ../../modules/nixos/wm/niri.nix # Niri session (active, rollback)
+        ../../modules/nixos/wm/umbriel.nix # Umbriel session (available; see greetd + niri.enable for activation)
     ];
 
     # Bootloader.
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
     boot.initrd.kernelModules = [ "amdgpu" ];
-
-    # The Jomaa T8100 trackpad enumerates as a fake Apple Magic Trackpad
-    # (05ac:0265) without product strings. hid_magicmouse mishandles its
-    # non-standard Apple touch protocol (-71 EPROTO) and drops button
-    # events; without it the pad is served by hid-multitouch + hid-generic.
-    # No other Apple HID devices are present, so a global blacklist is safe.
-    boot.blacklistedKernelModules = [ "hid_magicmouse" ];
+    boot.tmp.cleanOnBoot = true;
+    boot.blacklistedKernelModules = [ "hid_magicmouse" ]; # For Jomaa trackpad
 
     networking.hostName = "NixDesktop"; # Define your hostname.
     networking.networkmanager.enable = true;

@@ -3,6 +3,7 @@
     # Host-specific Home Manager modules.
     imports = [
         ../../modules/home/wm/niri.nix
+        ../../modules/home/wm/umbriel.nix
         ../../modules/home/apps/os/fcitx5.nix
         ../../modules/home/apps/os/noctalia.nix
         ../../modules/home/apps/browser/chromium.nix

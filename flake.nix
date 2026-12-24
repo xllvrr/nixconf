@@ -27,6 +27,12 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
 
+        umbriel = {
+            url = "github:noctalia-dev/umbriel";
+            # Umbriel ships its own nixos/home modules built against its own
+            # nixpkgs channel; do not follow the repo's nixpkgs input.
+        };
+
     };
 
     outputs =
