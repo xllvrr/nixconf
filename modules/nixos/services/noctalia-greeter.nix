@@ -3,7 +3,7 @@
     services.displayManager.noctalia-greeter = {
         enable = true;
         settings = {
-            session.default = "niri";
+            session.default = "umbriel";
             appearance = {
                 scheme = "Synced";
                 hide_logo = true;
