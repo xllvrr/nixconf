@@ -1,6 +1,7 @@
 {
     config,
     lib,
+    pkgs,
     pkgsUnstable,
     repoRoot,
     ...
@@ -12,6 +13,17 @@ in
     programs.pi-coding-agent = {
         enable = true;
         package = pkgsUnstable.pi-coding-agent;
+        extraPackages = with pkgs; [
+            ripgrep
+            fd
+            jq
+            ast-grep
+            tree
+            nixd
+            nixfmt
+            statix
+            deadnix
+        ];
         context = repoRoot + "/configs/ai/AGENTS.md";
         settings = {
             defaultProvider = "local";
